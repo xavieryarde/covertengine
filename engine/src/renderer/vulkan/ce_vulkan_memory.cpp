@@ -1,7 +1,7 @@
 #include "renderer/vulkan/ce_vulkan_memory.hpp"
 #include "renderer/vulkan/ce_vulkan_context.hpp"
-#include "core/ce_shared.hpp"
-#include "core/ce_logger.hpp"
+#include "ce/ce_types.hpp"
+#include "ce/ce_logger.hpp"
 #include <stdexcept>
 #include <cstring>
 #include <iomanip>

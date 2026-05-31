@@ -5,10 +5,6 @@
 #include <string>
 #include <SDL3/SDL.h>
 
-#if defined(CE_PLATFORM_DESKTOP)
-	#include <platform/desktop/ce_desktop_window.hpp>
-#endif
-
 namespace ce::platform
 {
 
@@ -93,15 +89,4 @@ namespace ce::platform
 
 		virtual inline void* getWindow() const = 0;
 	};
-
-	/**
-	 * @brief Factory function for creating a Window instance.
-	 * @return A unique pointer to the Window instance.
-	 */
-	[[nodiscard]] std::unique_ptr<Window> createWindow()
-	{
-	#if defined(CE_PLATFORM_DESKTOP)
-		return std::make_unique<DesktopWindow>();
-	#endif
-	}
 }

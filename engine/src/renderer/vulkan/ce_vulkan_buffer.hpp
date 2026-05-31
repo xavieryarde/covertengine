@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/ce_logger.hpp"
-#include "core/ce_shared.hpp"
+#include "ce/ce_logger.hpp"
+#include "ce/ce_types.hpp"
 #include <vulkan/vulkan_raii.hpp>
 #include <vma/vk_mem_alloc.h>
 #define GLM_FORCE_RADIANS

@@ -1,13 +1,15 @@
 #pragma once
 
-#include "core/ce_logger.hpp"
-#include "core/ce_shared.hpp"
+#include "ce/ce_logger.hpp"
+#include "ce/ce_types.hpp"
 #include <map>
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
 namespace ce::renderer
 {
+	class VulkanContext;
+
 	class VulkanDevice
 	{
 	public:
@@ -64,13 +66,8 @@ namespace ce::renderer
 		 */
 		inline vk::SampleCountFlagBits getMaxSupportedMsaa() const { return _maxSupportedMsaa; }
 
-		/**
-		 * @brief Initializes the Vulkan device with the specified MSAA configuration.
-		 * @param instance The Vulkan instance to use for device creation.
-		 * @param surface The Vulkan surface associated with the device.
-		 * @param requestedMsaa The desired MSAA sample count. Will fallback to the highest supported if unavailable.
-		 */
-		void init(const vk::raii::Instance& instance, const vk::raii::SurfaceKHR& surface, MsaaSamples requestedMsaa = MsaaSamples::Max);
+		
+		void init(const VulkanContext& ctx);
 
 	private:
 

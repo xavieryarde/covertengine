@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/ce_logger.hpp"
+#include "ce/ce_logger.hpp"
 #include "SDL3/SDL_vulkan.h"
 #include <vulkan/vulkan_raii.hpp>
 #include <vector>

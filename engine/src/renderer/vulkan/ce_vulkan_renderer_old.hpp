@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/ce_logger.hpp"
-#include "core/ce_shared.hpp"
+#include "ce/ce_logger.hpp"
+#include "ce/ce_types.hpp"
 #include "platform/ce_vulkan_window.hpp"
 #include "renderer/vulkan/ce_vulkan_context.hpp"
 #include "renderer/vulkan/ce_vulkan_instance.hpp"

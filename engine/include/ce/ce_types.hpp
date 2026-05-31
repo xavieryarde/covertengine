@@ -13,28 +13,8 @@
 #include <array>
 #include <cstdint>
 
-// Forward declarations - Vulkan types only used internally
-namespace vk {
-	enum class Format : int32_t;
-	enum class VertexInputRate : int32_t;
-	struct VertexInputBindingDescription;
-	struct VertexInputAttributeDescription;
-}
-
 namespace ce
 {
-
-	// Constants
-	inline constexpr int WINDOW_WIDTH = 800;                           ///< Default window width
-	inline constexpr int WINDOW_HEIGHT = 600;                          ///< Default window height
-	inline constexpr int MAX_FRAMES_IN_FLIGHT = 2;                     ///< Maximum frames being processed simultaneously
-	inline constexpr const char* APP_NAME = "A Broken World";          ///< Application name
-	inline constexpr const char* ENGINE_NAME = "Covert Engine";        ///< Engine name
-	inline constexpr const char* SDL_APP_VERSION = "1.0.0";            ///< Application version string
-	inline constexpr const char* APP_IDENTIFIER = "com.lostsignal.abrokenworld";  ///< Unique application identifier
-	inline constexpr uint32_t ENGINE_VERSION = ((((uint32_t)(1)) << 22U) | (((uint32_t)(0)) << 12U) | ((uint32_t)(0)));  ///< Engine version (VK_MAKE_VERSION equivalent)
-	inline constexpr uint32_t APP_VERSION = ((((uint32_t)(1)) << 22U) | (((uint32_t)(0)) << 12U) | ((uint32_t)(0)));     ///< Application version (VK_MAKE_VERSION equivalent)
-	inline constexpr uint32_t VULKAN_API_VERSION = ((((uint32_t)(1)) << 22U) | (((uint32_t)(3)) << 12U) | ((uint32_t)(0)));  ///< Target Vulkan API version 1.3.0
 
 	/**
 	 * @brief Vertex input rate - how vertex data is read.
@@ -250,39 +230,6 @@ namespace ce
 		BlendFactor srcAlphaBlendFactor = BlendFactor::One;
 		BlendFactor dstAlphaBlendFactor = BlendFactor::Zero;
 		BlendOp alphaBlendOp = BlendOp::Add;
-	};
-
-	/**
-	 * @brief Window configuration parameters.
-	 */
-	struct WindowInfo
-	{
-		std::string_view title = APP_NAME;       ///< Window title
-		int width = WINDOW_WIDTH;                ///< Window width
-		int height = WINDOW_HEIGHT;              ///< Window height
-		//bool isFullscreen;                     ///< Fullscreen state (commented out)
-	};
-
-	/**
-	 * @brief Application metadata.
-	 */
-	struct AppInfo
-	{
-		std::string_view name = APP_NAME;        ///< Application name
-		std::string_view version = SDL_APP_VERSION;  ///< Application version
-		std::string_view identifier = APP_IDENTIFIER;  ///< Unique identifier
-	};
-
-	/**
-	 * @brief Engine configuration and metadata.
-	 */
-	struct EngineInfo
-	{
-		std::string_view appName = APP_NAME;     ///< Application name
-		std::string_view engineName = ENGINE_NAME;  ///< Engine name
-		uint32_t appVersion = APP_VERSION;       ///< Application version
-		uint32_t engineVersion = ENGINE_VERSION; ///< Engine version
-		uint32_t apiVersion = VULKAN_API_VERSION;  ///< Vulkan API version
 	};
 
 	/**

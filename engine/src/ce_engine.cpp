@@ -1,3 +1,2 @@
-#include "ce_engine.hpp"
-#include "renderer/ce_renderer.hpp"
+#include "ce/ce_engine.hpp"
 

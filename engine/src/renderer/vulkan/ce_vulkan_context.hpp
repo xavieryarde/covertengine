@@ -52,5 +52,7 @@ namespace ce::renderer
         vk::Extent2D _swapchainExtent = { 0, 0 };
         std::vector<vk::raii::ImageView> _swapChainImageViews;
         std::vector<vk::ImageLayout> swapChainImageLayouts;
+
+        int MAX_FRAMES_IN_FLIGHT = 0;
     };
 }

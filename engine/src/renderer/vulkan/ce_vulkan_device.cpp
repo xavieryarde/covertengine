@@ -1,5 +1,7 @@
 #include "renderer/vulkan/ce_vulkan_device.hpp"
 
+#include "renderer/vulkan/ce_vulkan_context.hpp"
+
 namespace ce::renderer
 {
     VulkanDevice::VulkanDevice()
