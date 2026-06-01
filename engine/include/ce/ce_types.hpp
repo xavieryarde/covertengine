@@ -15,6 +15,21 @@
 
 namespace ce
 {
+	/**
+	 * @brief Application metadata.
+	 */
+	struct AppInfo
+	{
+		int width;
+		int height;
+		const char* name;
+		const char* version;
+		const char* identifier;
+		const char* creator;
+		const char* copyright;
+		const char* url;
+		const char* type;
+	};
 
 	/**
 	 * @brief Vertex input rate - how vertex data is read.

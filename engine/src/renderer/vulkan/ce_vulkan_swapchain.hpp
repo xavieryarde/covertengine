@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ce/ce_logger.hpp"
+#include "ce_vulkan_utils.hpp"
 #include <vulkan/vulkan_raii.hpp>
 #include <SDL3/SDL.h>
 #include <vector>
@@ -8,6 +9,8 @@
 
 namespace ce::renderer
 {
+	class VulkanContext;
+
 	class VulkanSwapchain
 	{
 	public:
@@ -30,49 +33,16 @@ namespace ce::renderer
 
 		/**
 		 * @brief Initializes the Vulkan swapchain.
-		 * @param window The SDL_Window pointer associated with the swapchain.
-		 * @param physicalDevice The Vulkan physical device to use for swapchain creation.
-		 * @param logicalDevice The Vulkan logical device to use for swapchain creation.
-		 * @param surface The Vulkan surface associated with the swapchain.
+		 * @param ctx The Vulkan context.
 		 */
-		void init(SDL_Window* window, const vk::raii::PhysicalDevice& physicalDevice, const vk::raii::Device& logicalDevice, const vk::raii::SurfaceKHR& surface);
+		void init(VulkanContext& ctx);
 
-		/**
-		 * @brief Returns the swap chain as a const reference.
-		 * @return A const reference to the vk::raii::SwapchainKHR that represents the swap chain.
-		 */
-		inline const vk::raii::SwapchainKHR& getSwapChain() const { return _swapChain; }
-
-		/**
-		 * @brief Returns the swap chain's surface format as a const reference.
-		 * @return A const reference to the vk::SurfaceFormatKHR that represents the swap chain surface format.
-		 */
-		inline const vk::SurfaceFormatKHR& getSwapChainSurfaceFormat() const { return _swapChainSurfaceFormat; }
-
-		/**
-		 * @brief Returns a constant reference to the container holding the swap chain's vk::Image objects.
-		 * @return A const reference to the std::vector<vk::Image> that stores the swap chain images (_swapChainImages).
-		 */
-		inline const std::vector<vk::Image>& getSwapChainImages() const { return _swapChainImages; }
-
-		/**
-		 * @brief Returns the swap chain's image views as a const reference.
-		 * @return A const reference to the vector of image views.
-		 */
-		inline const std::vector<vk::raii::ImageView>& getSwapChainImageViews() const { return _swapChainImageViews; }
-
-		/**
-		 * @brief Returns the swap chain's extent (resolution) as a const reference.
-		 * @return A const reference to the vk::Extent2D that represents the swap chain extent.
-		 */
-		inline const vk::Extent2D& getSwapChainExtent() const { return _swapChainExtent; }
+	private:
 
 		/**
 		 * @brief Recreates the swapchain (typically after window resize).
 		 */
 		void recreateSwapChain();
-
-	private:
 
 		/**
 		 * @brief Creates the Vulkan swapchain.
@@ -120,16 +90,7 @@ namespace ce::renderer
 	private:
 
 		// Reference variables
-		SDL_Window* _window;                                       ///< Pointer to the SDL window
-		const vk::raii::SurfaceKHR* _surface;                      ///< Pointer to the window surface
-		const vk::raii::PhysicalDevice* _physicalDevice;           ///< Pointer to the physical device
-		const vk::raii::Device* _logicalDevice;                    ///< Pointer to the logical device
-
-		vk::raii::SwapchainKHR _swapChain;                         ///< Swapchain object
-		std::vector<vk::Image> _swapChainImages;                   ///< Swapchain images
-		vk::SurfaceFormatKHR _swapChainSurfaceFormat;              ///< Surface format (color space and format)
-		vk::Extent2D _swapChainExtent;                             ///< Swapchain resolution
-		std::vector<vk::raii::ImageView> _swapChainImageViews;     ///< Image views for swapchain images
+		VulkanContext* _ctx;
 
 	};
 }

@@ -16,8 +16,35 @@ namespace ce::platform
 		SDL_Quit();
 	}
 
-	void DesktopWindow::init(const std::string& appName, int width, int height)
+	void DesktopWindow::init(const ce::AppInfo& appInfo)
 	{
+
+		if (appInfo.name)
+		{
+			_appName = appInfo.name;
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING, appInfo.name);
+		}
+
+		if (appInfo.version)
+		{
+			_appVersion = appInfo.version;
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_VERSION_STRING, appInfo.version);
+		}
+
+		if (appInfo.identifier)
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_IDENTIFIER_STRING, appInfo.identifier);
+		
+		if (appInfo.creator)
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_CREATOR_STRING, appInfo.creator);
+
+		if (appInfo.copyright)
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_COPYRIGHT_STRING, appInfo.copyright);
+
+		if (appInfo.url)
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_URL_STRING, appInfo.url);
+
+		if (appInfo.type)
+			SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, appInfo.type);
 
 		if (!SDL_Init(SDL_INIT_VIDEO))
 		{
@@ -35,7 +62,7 @@ namespace ce::platform
 		windowFlags |= SDL_WINDOW_VULKAN;
 	#endif
 
-		_window = SDL_CreateWindow(appName.c_str(), width, height, windowFlags);
+		_window = SDL_CreateWindow(appInfo.name, appInfo.width, appInfo.height, windowFlags);
 
 		if (!_window) 
 		{
@@ -57,28 +84,28 @@ namespace ce::platform
 		}
 	}
 
-	int DesktopWindow::getWidth() const
+	const int& DesktopWindow::getWidth() const
 	{
 		int w{};
 		SDL_GetWindowSize(_window, &w, nullptr);
 		return w;
 	}
 
-	int DesktopWindow::getHeight() const
+	const int& DesktopWindow::getHeight() const
 	{
 		int h{};
 		SDL_GetWindowSize(_window, nullptr, &h);
 		return h;
 	}
 
-	int DesktopWindow::getWidthInPixels() const
+	const int& DesktopWindow::getWidthInPixels() const
 	{
 		int w{};
 		SDL_GetWindowSizeInPixels(_window, &w, nullptr);
 		return w;
 	}
 
-	int DesktopWindow::getHeightInPixels() const
+	const int& DesktopWindow::getHeightInPixels() const
 	{
 		int h{};
 		SDL_GetWindowSizeInPixels(_window, nullptr, &h);

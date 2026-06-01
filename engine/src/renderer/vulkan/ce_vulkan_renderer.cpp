@@ -1,14 +1,17 @@
 #include "renderer/vulkan/ce_vulkan_renderer.hpp"
+#include "renderer/vulkan/ce_vulkan_context.hpp"
+#include "platform/ce_window.hpp"
 
 namespace ce::renderer
 {
-	VulkanRenderer::VulkanRenderer()
-        : _context{}
+	VulkanRenderer::VulkanRenderer(ce::platform::Window* window)
+        : _window{ window }
+        , _context{}
         , _instance{ nullptr }
         , _debugMessenger{ nullptr }
         , _surface{ nullptr }
     {
-
+        _ctx._window = _window;
     }
 
     VulkanRenderer::~VulkanRenderer()
@@ -17,12 +20,12 @@ namespace ce::renderer
     }
 
 #pragma region Instance
-    void VulkanRenderer::createInstance(const std::string& appName)
+    void VulkanRenderer::createInstance()
     {
 
         vk::ApplicationInfo appInfo{};
-        appInfo.pApplicationName = appName.c_str();
-        appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+        appInfo.pApplicationName = _window->getAppName();
+        appInfo.applicationVersion = ParseVkVersion(_window->getAppVersion());
         appInfo.pEngineName = "Covert Engine";
         appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
         appInfo.apiVersion = VK_API_VERSION_1_3;
@@ -123,6 +126,21 @@ namespace ce::renderer
             throw std::runtime_error("Failed to create Vulkan surface: " + std::string(SDL_GetError()));
         }
         _surface = vk::raii::SurfaceKHR(_instance, surface);
+    }
+
+    // Helper function
+    static uint32_t ParseVkVersion(const char* version)
+    {
+        uint32_t major = 0;
+        uint32_t minor = 0;
+        uint32_t patch = 0;
+
+        if (version)
+        {
+            sscanf(version, "%u.%u.%u", &major, &minor, &patch);
+        }
+
+        return VK_MAKE_VERSION(major, minor, patch);
     }
 
 }

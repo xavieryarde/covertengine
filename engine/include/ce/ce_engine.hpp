@@ -7,6 +7,11 @@ namespace ce
 {
 	// Forward declaration
 
+	namespace platform
+	{
+		class Window;
+	}
+
 	namespace renderer
 	{
 		class Renderer;
@@ -32,7 +37,7 @@ namespace ce
 		Engine& operator=(Engine&&) = delete;
 
 	private:
-		//std::unique_ptr<Platform> platform;
+		std::unique_ptr<ce::platform::Window> _window;
 		std::unique_ptr<ce::renderer::Renderer> _renderer;
 	};
 }

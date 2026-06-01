@@ -32,17 +32,28 @@ namespace ce::platform
 		inline void* getWindow() const override { return _window; }
 
 		/**
+		 * @brief Get app name
+		 * @return The app name
+		 */
+		inline const const char* getAppName() const override { return _appName; }
+
+		/**
+		 * @brief Get app name
+		 * @return The app name
+		 */
+		inline const const char* getAppVersion() const override { return _appVersion; }
+
+		/**
 		 * @brief Clean up Window resources.
 		 */
 		void cleanup() override;
 
 		/**
 		 * @brief Initialize the Window.
-		 * @param appName The name of the application.
-		 * @param width The width of the window.
-		 * @param height The height of the window.
+		 * @param appInfo The information needed to initialize app
+		 * @return True if initialization was successful, false otherwise.
 		 */
-		void init(const std::string& appName, int width, int height) override;
+		virtual void init(const ce::AppInfo& appInfo) override;
 
 		/**
 		 * @brief Toggles the window between fullscreen and windowed mode.
@@ -53,28 +64,30 @@ namespace ce::platform
 		 * @brief Get the current window width.
 		 * @return The window width.
 		 */
-		virtual int getWidth() const override;
+		virtual const int& getWidth() const override;
 
 		/**
 		 * @brief Get the current window height.
 		 * @return The window height.
 		 */
-		virtual int getHeight() const override;
+		virtual const int& getHeight() const override;
 
 		/**
 		 * @brief Get the current window width in pixels.
 		 * @return The window width in pixels.
 		 */
-		virtual int getWidthInPixels() const override;
+		virtual const int& getWidthInPixels() const override;
 
 		/**
 		 * @brief Get the current window height in pixels.
 		 * @return The window height in pixels.
 		 */
-		virtual int getHeightInPixels()const override;
+		virtual const int& getHeightInPixels()const override;
 
 	private:
 
 		SDL_Window* _window;
+		const char* _appName;
+		const char* _appVersion;
 	};
 }

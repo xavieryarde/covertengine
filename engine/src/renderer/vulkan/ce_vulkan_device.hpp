@@ -2,8 +2,10 @@
 
 #include "ce/ce_logger.hpp"
 #include "ce/ce_types.hpp"
+#include "ce_vulkan_utils.hpp"
 #include <map>
 #include <vector>
+#include <set>
 #include <vulkan/vulkan_raii.hpp>
 
 namespace ce::renderer
@@ -31,43 +33,10 @@ namespace ce::renderer
 		VulkanDevice& operator=(VulkanDevice&&) = delete;
 
 		/**
-		 * @brief Returns a const reference to the RAII Vulkan physical device associated with this object.
-		 * @return A const reference to the vk::raii::PhysicalDevice representing the physical device.
+		 * @brief Initializes the Vulkan device.
+		 * @param ctx The Vulkan context.
 		 */
-		inline const vk::raii::PhysicalDevice& getPhysicalDevice() const { return _physicalDevice; }
-
-		/**
-		 * @brief Returns a const reference to the Vulkan logical device associated with this object.
-		 * @return A const reference to the associated vk::raii::Device.
-		 */
-		inline const vk::raii::Device& getLogicalDevice() const { return _logicalDevice; }
-
-		/**
-		 * @brief Returns a const reference to the object's queue index.
-		 * @return A const reference to the object's internal _queueIndex (uint32_t).
-		 */
-		inline const uint32_t& getQueueIndex() const { return _queueIndex; }
-
-		/**
-		 * @brief Returns a const reference to the Vulkan queue associated with this object.
-		 * @return A const reference to the vk::raii::Queue representing the queue.
-		 */
-		inline const vk::raii::Queue& getQueue() const { return _queue; }
-
-		/**
-		 * @brief Returns a const reference to the active MSAA sample count.
-		 * @return A const reference to the _msaaSamples.
-		 */
-		inline const vk::SampleCountFlagBits& getMsaaSamples() const { return _msaaSamples; }
-
-		/**
-		 * @brief Gets the maximum MSAA sample count supported by the hardware.
-		 * @return The maximum supported sample count.
-		 */
-		inline vk::SampleCountFlagBits getMaxSupportedMsaa() const { return _maxSupportedMsaa; }
-
-		
-		void init(const VulkanContext& ctx);
+		void init(VulkanContext& ctx);
 
 	private:
 
@@ -95,22 +64,37 @@ namespace ce::renderer
 		 */
 		vk::SampleCountFlagBits resolveMsaaSamples(MsaaSamples requested);
 
-	private:
-		// Reference variables
-		const vk::raii::Instance* _instance;                       ///< Pointer to the Vulkan instance
-		const vk::raii::SurfaceKHR* _surface;                      ///< Pointer to the window surface
+		/**
+		 * @brief Add supported extensions. 
+		 */
+		void addSupportedOptionalExtensions();
 
-		vk::raii::PhysicalDevice _physicalDevice;                  ///< Selected physical device (GPU)
-		vk::raii::Device _logicalDevice;                           ///< Logical device for Vulkan operations
-		vk::SampleCountFlagBits _msaaSamples;                      ///< Active MSAA sample count
-		vk::SampleCountFlagBits _maxSupportedMsaa;                 ///< Maximum MSAA supported by hardware
-		uint32_t _queueIndex = ~0;                                 ///< Queue family index (initialized to invalid value)
-		vk::raii::Queue _queue;                                    ///< Graphics queue
-		std::vector<const char*> requiredDeviceExtension = {       ///< Required device extensions
-			vk::KHRSwapchainExtensionName,
+	private:
+
+		VulkanContext* _ctx;
+
+		const std::vector<const char*> _requiredDeviceExtension = { 
+			vk::KHRSwapchainExtensionName
+		};
+
+		const std::vector<const char*> _optionalDeviceExtensions = {
+
 			vk::KHRSpirv14ExtensionName,
 			vk::KHRSynchronization2ExtensionName,
-			vk::KHRCreateRenderpass2ExtensionName
+			vk::KHRCreateRenderpass2ExtensionName,
+		
+			vk::KHRDynamicRenderingExtensionName,
+			vk::KHRGetPhysicalDeviceProperties2ExtensionName,
+			vk::KHRDepthStencilResolveExtensionName,
+			vk::EXTDescriptorIndexingExtensionName,
+			vk::EXTRobustness2ExtensionName,
+			vk::KHRDynamicRenderingLocalReadExtensionName,
+			vk::EXTShaderTileImageExtensionName,
+			vk::KHRDeferredHostOperationsExtensionName,
+			vk::KHRAccelerationStructureExtensionName,
+			vk::KHRRayQueryExtensionName
 		};
+
+		std::vector<const char*> _deviceExtensions;
 	};
 }

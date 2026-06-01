@@ -6,9 +6,15 @@
 #include <vector>
 #include <string>
 
+namespace ce::platform
+{
+	class Window;
+}
 
 namespace ce::renderer
 {
+	class VulkanContext; 
+
 	class VulkanRenderer
 	{
 	public:
@@ -16,7 +22,7 @@ namespace ce::renderer
 		/**
 		 * @brief Default constructor.
 		 */
-		VulkanRenderer();
+		VulkanRenderer(ce::platform::Window* window);
 
 		/**
 		 * @brief Destructor to cleans up resources.
@@ -30,7 +36,7 @@ namespace ce::renderer
 		 * @brief Creates an instance
 		 * @param appName The name of the application.
 		 */
-		void createInstance(const std::string& appName);
+		void createInstance();
 
 		/**
 		 * @brief Retrieves the list of required Vulkan extensions for the instance.
@@ -60,6 +66,9 @@ namespace ce::renderer
 		void createSurface(SDL_Window* window);
 
 	private:
+
+		ce::platform::Window* _window;
+		VulkanContext _ctx;
 
 	#pragma region Instance
 		vk::raii::Context _context;
