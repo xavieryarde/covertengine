@@ -34,20 +34,26 @@ namespace ce::renderer
 		/**
 		 * @brief Initializes the Vulkan swapchain.
 		 * @param ctx The Vulkan context.
+		 * @param width The width of window in pixels.
+		 * @param height The height of window in pixels.
 		 */
-		void init(VulkanContext& ctx);
+		void init(VulkanContext& ctx, int width, int height);
+
+		/**
+		 * @brief Recreates the swapchain (typically after window resize).
+		 * @param width The width of window in pixels.
+		 * @param height The height of window in pixels.
+		 */
+		void recreateSwapChain(int width, int height);
 
 	private:
 
 		/**
-		 * @brief Recreates the swapchain (typically after window resize).
-		 */
-		void recreateSwapChain();
-
-		/**
 		 * @brief Creates the Vulkan swapchain.
+		 * @param width The width of window in pixels.
+		 * @param height The height of window in pixels.
 		 */
-		void createSwapChain();
+		void createSwapChain(int width, int height);
 
 		/**
 		 * @brief Cleans up the Vulkan swapchain and associated resources.
@@ -78,9 +84,11 @@ namespace ce::renderer
 		/**
 		 * @brief Chooses the swap extent (resolution) for the swapchain based on the surface capabilities and window size.
 		 * @param capabilities A const reference to vk::SurfaceCapabilitiesKHR that describes the surface's supported swapchain properties (including current extent and min/max extents).
+		 * @param width The width of window in pixels.
+		 * @param height The height of window in pixels.
 		 * @return The chosen swap extent as a vk::Extent2D structure.
 		 */
-		[[nodiscard]] vk::Extent2D chooseSwapExtent(const vk::SurfaceCapabilitiesKHR& capabilities);
+		[[nodiscard]] vk::Extent2D chooseSwapExtent(const vk::SurfaceCapabilitiesKHR& capabilities, int width, int height);
 
 		/**
 		 * @brief Creates image views for each image in the swapchain.

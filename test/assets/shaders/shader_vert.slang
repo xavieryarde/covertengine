@@ -1,0 +1,19 @@
+
+struct VSInput {
+    float2 inPosition;
+    float3 inColor;
+};
+
+struct VSOutput {
+    float3 color;
+    float4 pos : SV_Position;
+};
+
+[shader("vertex")]
+VSOutput vertMain(VSInput input) {
+    VSOutput output;
+    output.pos = float4(input.inPosition, 0.0, 1.0);
+    output.color = input.inColor;
+    return output;
+}
+

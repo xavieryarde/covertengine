@@ -1,6 +1,6 @@
 ﻿get_filename_component(CURRENT_DIR_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME)
 
-project (ClothSimVulkan)
+project ("test")
 
 include(${CMAKE_SOURCE_DIR}/cmake/slangshaders.cmake)
 
@@ -24,7 +24,11 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 # e.g SourceFile.slang|entryPoint1|entryPoint2
 add_slang_shader_target(${PROJECT_NAME}
     SHADERS
-   
+    ${CMAKE_SOURCE_DIR}/${CURRENT_DIR_NAME}/assets/shaders/pbr_sphere.slang|vertMain|fragMain
+    ${CMAKE_SOURCE_DIR}/${CURRENT_DIR_NAME}/assets/shaders/shader_vert.slang|vertMain
+    ${CMAKE_SOURCE_DIR}/${CURRENT_DIR_NAME}/assets/shaders/shader_frag.slang|fragMain
+    ${CMAKE_SOURCE_DIR}/${CURRENT_DIR_NAME}/assets/shaders/shader.slang|vertMain|fragMain
+    ${CMAKE_SOURCE_DIR}/${CURRENT_DIR_NAME}/assets/shaders/shader_2.slang|vertMain|fragMain
 )
 
 # Copy assets to build directory after building (excluding shaders subfolder)

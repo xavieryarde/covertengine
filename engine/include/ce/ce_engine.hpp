@@ -1,21 +1,22 @@
 #pragma once
 
-#include "platform/ce_filesystem.hpp"
+#include "ce_logger.hpp"
+#include "ce_types.hpp"
 #include <memory>
+
+namespace ce::platform
+{
+	class Window;
+	class Input;
+}
+
+namespace ce::renderer
+{
+	class Renderer;
+}
 
 namespace ce
 {
-	// Forward declaration
-
-	namespace platform
-	{
-		class Window;
-	}
-
-	namespace renderer
-	{
-		class Renderer;
-	}
 
 	class Engine
 	{
@@ -24,7 +25,7 @@ namespace ce
 		/**
 		 * @brief Default constructor.
 		 */
-		Engine();
+		Engine() = default;
 
 		/**
 		 * @brief Destructor for proper cleanup.
@@ -36,8 +37,17 @@ namespace ce
 		Engine(Engine&&) = delete;
 		Engine& operator=(Engine&&) = delete;
 
+		void init(const AppInfo& appInfo);
+
+		void init(const std::string& appName, int width, int height);
+
+		platform::Window& window() const { return *_window; }
+		renderer::Renderer& renderer() const { return *_renderer; }
+		platform::Input& input() const { return *_input; }
+
 	private:
 		std::unique_ptr<ce::platform::Window> _window;
 		std::unique_ptr<ce::renderer::Renderer> _renderer;
+		std::unique_ptr<ce::platform::Input> _input;
 	};
 }

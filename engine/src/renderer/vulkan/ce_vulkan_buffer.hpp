@@ -17,6 +17,9 @@
 
 namespace ce::renderer
 {
+
+	class VulkanContext;
+
 	class VulkanBuffer
 	{
 	public:
@@ -31,7 +34,7 @@ namespace ce::renderer
 		VulkanBuffer(VulkanBuffer&&) = delete;
 		VulkanBuffer& operator=(VulkanBuffer&&) = delete;
 
-		void init(const vk::raii::PhysicalDevice& physicalDevice, const vk::raii::Device& logicalDevice, const vk::raii::Queue& queue, const vk::Extent2D& swapChainExtent, const vk::raii::CommandPool& commandPool, const vk::raii::Instance& instance);
+		void init(VulkanContext& ctx);
 
 		void createVertexBuffer(const std::vector<Vertex>& vertices);
 
@@ -45,35 +48,17 @@ namespace ce::renderer
 
 		void createDescriptorSets(const vk::raii::DescriptorSetLayout& descriptorSetLayout);
 
-		void createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, VkImage& image, VmaAllocation& allocation);
-
 		[[nodiscard]] vk::raii::ImageView createImageView(VkImage image, vk::Format format, vk::ImageAspectFlags aspectFlags, uint32_t mipLevels);
 
-		void createTexture(const std::string& texturePath, const createTextureOptions& options = {true});
+		void createTexture(const std::string& texturePath, const createTextureOptions& options = { true });
 
-		void createTextureFromMemory(const unsigned char* pixels, int width, int height, int channels, const createTextureOptions& options = {true});
-		
+		void createTextureFromMemory(const unsigned char* pixels, int width, int height, int channels, const createTextureOptions& options = { true });
+
 		void createTextureKTX(const std::string& texturePath, const createTextureOptions& options = {});
 
 		void createTextureKTXFromMemory(const unsigned char* data, size_t size, const createTextureOptions& options = {});
 
-		inline VkBuffer getVertexBuffer() const { return _vertexBuffer; }
-
-		inline VkBuffer getIndexBuffer() const { return _indexBuffer; }
-
-		inline const std::vector<vk::raii::DescriptorSet>& getDescriptorSets() const { return _descriptorSets; }
-
-		inline VmaAllocator getAllocator() const { return _allocator; }
-
-		inline const vk::raii::Sampler& getTextureSampler() const { return _textureSampler; }
-
-		inline const vk::raii::ImageView& getTextureImageView() const { return _textureImageView; }
-
-		inline bool hasTexture() const { return _textureImage != VK_NULL_HANDLE; }
-
 	private:
-
-		void createBuffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaMemoryUsage memoryUsage, VmaAllocationCreateFlags memoryFlags, VkBuffer& buffer, VmaAllocation& allocation);
 
 		void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, vk::DeviceSize size);
 
@@ -103,29 +88,7 @@ namespace ce::renderer
 
 	private:
 
-		// Reference Variables
-		const vk::raii::PhysicalDevice* _physicalDevice;
-		const vk::raii::Device* _logicalDevice;	
-		const vk::raii::Queue* _queue;
-		const vk::Extent2D* _swapChainExtent;
-		const vk::raii::CommandPool* _commandPool;
+		VulkanContext* _ctx;
 
-		VmaAllocator _allocator;
-		uint32_t _mipLevels;
-		VkImage _textureImage;
-		VmaAllocation _textureAllocation;
-		vk::raii::ImageView _textureImageView;
-		vk::raii::Sampler _textureSampler;
-		vk::Format _textureImageFormat;
-		std::string _currentTexturePath;
-		VkBuffer _vertexBuffer;
-		VmaAllocation _vertexAllocation;
-		VkBuffer _indexBuffer;
-		VmaAllocation _indexAllocation;
-		std::vector<VkBuffer> _uniformBuffers;
-		std::vector<VmaAllocation> _uniformAllocations;
-		std::vector<void*> _uniformBuffersMapped;
-		vk::raii::DescriptorPool _descriptorPool;
-		std::vector<vk::raii::DescriptorSet> _descriptorSets;
 	};
 }

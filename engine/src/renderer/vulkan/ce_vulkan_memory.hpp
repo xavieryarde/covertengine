@@ -1,5 +1,4 @@
 #pragma once
-
 #include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan_raii.hpp>
 #include <string>
@@ -82,7 +81,7 @@ namespace ce::renderer
 
         BufferAllocation createBuffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaMemoryUsage memUsage, VmaAllocationCreateFlags allocFlags, const std::string& name = "");
 
-        ImageAllocation createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, VkImage& image, VmaMemoryUsage memUsage = VMA_MEMORY_USAGE_AUTO, VmaAllocationCreateFlags allocFlags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT, const std::string& name = "");
+        ImageAllocation createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, VmaMemoryUsage memUsage = VMA_MEMORY_USAGE_AUTO, VmaAllocationCreateFlags allocFlags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT, const std::string& name = "");
 
         void* map(BufferAllocation& alloc);
         void unmap(BufferAllocation& alloc);

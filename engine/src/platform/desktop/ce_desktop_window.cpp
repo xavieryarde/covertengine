@@ -68,7 +68,36 @@ namespace ce::platform
 		{
 			throw std::runtime_error("Window creation failed: " + std::string(SDL_GetError()));
 		}
+		CE_LOG_DEBUG("Window initialized");
+	}
 
+	void DesktopWindow::init(const std::string& appName, int width, int height)
+	{
+		_appName = appName.c_str();
+
+		if (!SDL_Init(SDL_INIT_VIDEO))
+		{
+			throw std::runtime_error("SDL initialization failed: " + std::string(SDL_GetError()));
+		}
+
+		SDL_WindowFlags windowFlags = SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE;
+
+	#if defined(CE_GFX_VULKAN)
+		if (!SDL_Vulkan_LoadLibrary(nullptr))
+		{
+			throw std::runtime_error("Failed to load Vulkan library: " + std::string(SDL_GetError()));
+		}
+
+		windowFlags |= SDL_WINDOW_VULKAN;
+	#endif
+
+		_window = SDL_CreateWindow(appName.c_str(), width, height, windowFlags);
+
+		if (!_window)
+		{
+			throw std::runtime_error("Window creation failed: " + std::string(SDL_GetError()));
+		}
+		CE_LOG_DEBUG("Window initialized");
 	}
 
 	void DesktopWindow::toggleFullscreen()
@@ -84,31 +113,98 @@ namespace ce::platform
 		}
 	}
 
-	const int& DesktopWindow::getWidth() const
+	int DesktopWindow::getWidth() const
 	{
 		int w{};
 		SDL_GetWindowSize(_window, &w, nullptr);
 		return w;
 	}
 
-	const int& DesktopWindow::getHeight() const
+	int DesktopWindow::getHeight() const
 	{
 		int h{};
 		SDL_GetWindowSize(_window, nullptr, &h);
 		return h;
 	}
 
-	const int& DesktopWindow::getWidthInPixels() const
+	int DesktopWindow::getWidthInPixels() const
 	{
 		int w{};
 		SDL_GetWindowSizeInPixels(_window, &w, nullptr);
 		return w;
 	}
 
-	const int& DesktopWindow::getHeightInPixels() const
+	int DesktopWindow::getHeightInPixels() const
 	{
 		int h{};
 		SDL_GetWindowSizeInPixels(_window, nullptr, &h);
 		return h;
+	}
+
+	void DesktopWindow::handleStopRendering()
+	{
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+	}
+
+	void DesktopWindow::processEvents(bool& isRunning)
+	{
+		SDL_Event e;
+		SDL_zero(e);
+
+		while (_isMinimized ? SDL_WaitEvent(&e) : SDL_PollEvent(&e))
+		{
+			switch (e.type)
+			{
+				case SDL_EVENT_QUIT:
+					isRunning = false;
+					if (onQuit)
+						onQuit();
+					break;
+
+				case SDL_EVENT_KEY_DOWN:
+					if (!e.key.repeat && onKeyDown)
+						onKeyDown(ce::platform::toKey(e.key.scancode));
+					break;
+
+				case SDL_EVENT_KEY_UP:
+					if (onKeyUp)
+						onKeyUp(ce::platform::toKey(e.key.scancode));
+					break;
+
+				case SDL_EVENT_WINDOW_RESIZED:
+					if (onWindowResized)
+						onWindowResized(e.window.data1, e.window.data2);
+					break;
+
+				case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+					CE_LOG_DEBUG("Window pixel size changed event received");
+					if (onFramebufferResized)
+						onFramebufferResized();
+					break;
+
+				case SDL_EVENT_WINDOW_MINIMIZED:
+					CE_LOG_DEBUG("Window minimized event received");
+					_isMinimized = true;
+					break;
+
+				case SDL_EVENT_WINDOW_RESTORED:
+					CE_LOG_DEBUG("Window restored event received");
+					_isMinimized = false;
+					break;
+
+				default:
+					break;
+			}
+
+			if (!isRunning)
+			{
+				break;
+			}
+		}
+	}
+
+	void DesktopWindow::waitEvents()
+	{
+		SDL_WaitEvent(nullptr);
 	}
 }

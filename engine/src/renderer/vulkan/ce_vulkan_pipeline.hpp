@@ -2,6 +2,7 @@
 
 #include "ce/ce_logger.hpp"
 #include "ce/ce_types.hpp"
+#include "ce_vulkan_utils.hpp"
 #include <stdexcept>
 #include <fstream>
 #include <vector>
@@ -11,6 +12,8 @@
 
 namespace ce::renderer
 {
+	class VulkanContext;
+
 	class VulkanPipeline
 	{
 	public:
@@ -31,12 +34,9 @@ namespace ce::renderer
 
 		/**
 		 * @brief Initializes the Vulkan pipeline.
-		 * @param logicalDevice The Vulkan logical device.
-		 * @param msaaSamples The samples for MSAA.
-		 * @param enableSampleShading Whether to enable sample shading for better MSAA quality.
-		 * @param swapChainSurfaceFormat The surface format for the swapchain.
+		 * @param ctx The Vulkan context.
 		 */
-		void init(const vk::raii::Device& logicalDevice, const vk::SampleCountFlagBits& msaaSamples, bool enableSampleShading, const vk::SurfaceFormatKHR& swapChainSurfaceFormat);
+		void init(VulkanContext& ctx);
 
 		/**
 		 * @brief Creates the graphics pipeline using a combined shader file (vertex and fragment stages).
@@ -60,24 +60,6 @@ namespace ce::renderer
 		 * @param customDescriptorSetLayout Optional custom descriptor set layout to use instead of default.
 		 */
 		void createGraphicsPipeline(const std::string& vertexShaderPath, const std::string& fragmentShaderPath, vk::Format depthFormat, const VertexFormat& vertexFormat, const MaterialSettings& settings = {}, const std::optional<vk::PushConstantRange>& pushConstantRange = std::nullopt, const vk::DescriptorSetLayout* customDescriptorSetLayout = nullptr);
-
-		/**
-		 * @brief Retrieves the descriptor set layout.
-		 * @return Const reference to the Vulkan descriptor set layout.
-		 */
-		inline const vk::raii::DescriptorSetLayout& getDescriptorSetLayout() const { return _descriptorSetLayout; }
-
-		/**
-		 * @brief Retrieves the pipeline layout.
-		 * @return Const reference to the Vulkan pipeline layout.
-		 */
-		inline const vk::raii::PipelineLayout& getPipelineLayout() const { return _pipelineLayout; }
-
-		/**
-		 * @brief Returns a const reference to the stored Vulkan graphics pipeline.
-		 * @return A const reference to the object's vk::raii::Pipeline (_graphicsPipeline).
-		 */
-		inline const vk::raii::Pipeline& getGraphicsPipeline() const { return _graphicsPipeline; }
 
 	private:
 
@@ -113,25 +95,8 @@ namespace ce::renderer
 		 */
 		void buildPipeline(const vk::PipelineShaderStageCreateInfo* shaderStages, uint32_t stageCount, vk::Format depthFormat, const VertexFormat& vertexFormat, const MaterialSettings& settings, const std::optional<vk::PushConstantRange>& pushConstantRange = std::nullopt, const vk::DescriptorSetLayout* customDescriptorSetLayout = nullptr);
 
-		/**
-		 * @brief Converts MaterialSettings enums to Vulkan equivalents.
-		 */
-		static vk::PolygonMode toVkPolygonMode(PolygonMode mode);
-		static vk::CullModeFlags toVkCullMode(CullMode mode);
-		static vk::FrontFace toVkFrontFace(FrontFace face);
-		static vk::CompareOp toVkCompareOp(CompareOp op);
-		static vk::BlendFactor toVkBlendFactor(BlendFactor factor);
-		static vk::BlendOp toVkBlendOp(BlendOp op);
-
 	private:
-		// Reference Variables
-		const vk::raii::Device* _logicalDevice;                    ///< Pointer to the logical device
-		const vk::SampleCountFlagBits* _msaaSamples;               ///< Pointer to the MSAA samples
-		const vk::SurfaceFormatKHR* _swapChainSurfaceFormat;       ///< Pointer to swapchain surface format
-		bool _enableSampleShading;                                 ///< Whether sample shading is enabled
-
-		vk::raii::DescriptorSetLayout _descriptorSetLayout;        ///< Descriptor set layout
-		vk::raii::PipelineLayout _pipelineLayout;                  ///< Pipeline layout
-		vk::raii::Pipeline _graphicsPipeline;                      ///< Graphics pipeline
+		
+		VulkanContext* _ctx;
 	};
 }

@@ -1,84 +1,11 @@
 #include "renderer/vulkan/ce_vulkan_pipeline.hpp"
-#include <vulkan/vulkan_raii.hpp>
+#include "ce_vulkan_context.hpp"
 
 namespace ce::renderer
 {
-	// Conversion functions from abstracted types to Vulkan types
-	namespace
-	{
-		vk::Format toVkFormat(VertexAttributeFormat format)
-		{
-			switch (format)
-			{
-			case VertexAttributeFormat::R32Float:
-				return vk::Format::eR32Sfloat;
-			case VertexAttributeFormat::R32G32Float:
-				return vk::Format::eR32G32Sfloat;
-			case VertexAttributeFormat::R32G32B32Float:
-				return vk::Format::eR32G32B32Sfloat;
-			case VertexAttributeFormat::R32G32B32A32Float:
-				return vk::Format::eR32G32B32A32Sfloat;
-			case VertexAttributeFormat::R32Int:
-				return vk::Format::eR32Sint;
-			case VertexAttributeFormat::R32G32Int:
-				return vk::Format::eR32G32Sint;
-			case VertexAttributeFormat::R32G32B32Int:
-				return vk::Format::eR32G32B32Sint;
-			case VertexAttributeFormat::R32G32B32A32Int:
-				return vk::Format::eR32G32B32A32Sint;
-			case VertexAttributeFormat::R32UInt:
-				return vk::Format::eR32Uint;
-			case VertexAttributeFormat::R32G32UInt:
-				return vk::Format::eR32G32Uint;
-			case VertexAttributeFormat::R32G32B32UInt:
-				return vk::Format::eR32G32B32Uint;
-			case VertexAttributeFormat::R32G32B32A32UInt:
-				return vk::Format::eR32G32B32A32Uint;
-			default:
-				return vk::Format::eR32Sfloat;
-			}
-		}
 
-		vk::VertexInputRate toVkVertexInputRate(VertexInputRate rate)
-		{
-			switch (rate)
-			{
-			case VertexInputRate::PerVertex:
-				return vk::VertexInputRate::eVertex;
-			case VertexInputRate::PerInstance:
-				return vk::VertexInputRate::eInstance;
-			default:
-				return vk::VertexInputRate::eVertex;
-			}
-		}
-
-		vk::VertexInputBindingDescription toVkBindingDescription(const VertexBindingDescription& binding)
-		{
-			return {
-				binding.binding,
-				binding.stride,
-				toVkVertexInputRate(binding.inputRate)
-			};
-		}
-
-		vk::VertexInputAttributeDescription toVkAttributeDescription(const VertexAttributeDescription& attr)
-		{
-			return {
-				attr.location,
-				attr.binding,
-				toVkFormat(attr.format),
-				attr.offset
-			};
-		}
-	}
 	VulkanPipeline::VulkanPipeline()
-		: _logicalDevice{ nullptr }
-		, _msaaSamples{ nullptr }
-		, _swapChainSurfaceFormat{ nullptr }
-		, _enableSampleShading{ true }
-		, _descriptorSetLayout{ nullptr }
-		, _pipelineLayout{ nullptr }
-		, _graphicsPipeline{ nullptr }
+		: _ctx{}
 	{
 		CE_LOG_DEBUG("Vulkan pipeline constructor called");
 	}
@@ -88,12 +15,9 @@ namespace ce::renderer
 		CE_LOG_DEBUG("Vulkan pipeline destructor called");
 	}
 
-	void VulkanPipeline::init(const vk::raii::Device& logicalDevice, const vk::SampleCountFlagBits& msaaSamples, bool enableSampleShading, const vk::SurfaceFormatKHR& swapChainSurfaceFormat)
+	void VulkanPipeline::init(VulkanContext& ctx)
 	{
-		_logicalDevice = &logicalDevice;
-		_msaaSamples = &msaaSamples;
-		_enableSampleShading = enableSampleShading;
-		_swapChainSurfaceFormat = &swapChainSurfaceFormat;
+		_ctx = &ctx;
 		createDescriptorSetLayout();
 	}
 
@@ -105,7 +29,7 @@ namespace ce::renderer
 		layoutInfo.bindingCount = static_cast<uint32_t>(bindings.size());
 		layoutInfo.pBindings = bindings.data();
 
-		_descriptorSetLayout = vk::raii::DescriptorSetLayout(*_logicalDevice, layoutInfo);
+		_ctx->_descriptorSetLayout = vk::raii::DescriptorSetLayout(_ctx->_device, layoutInfo);
 	}
 
 	std::vector<char> VulkanPipeline::readFile(const std::string& filename)
@@ -208,8 +132,8 @@ namespace ce::renderer
 
 		// Multisampling
 		vk::PipelineMultisampleStateCreateInfo multisampling{};
-		multisampling.rasterizationSamples = *_msaaSamples;
-		multisampling.sampleShadingEnable = _enableSampleShading ? vk::True : vk::False;
+		multisampling.rasterizationSamples = _ctx->_msaaSamples;
+		multisampling.sampleShadingEnable = _ctx->_sampleShadingEnabled ? vk::True : vk::False;
 
 		// Depth stencil from MaterialSettings
 		vk::PipelineDepthStencilStateCreateInfo depthStencil{};
@@ -255,7 +179,7 @@ namespace ce::renderer
 		}
 		else
 		{
-			pipelineLayoutInfo.pSetLayouts = &*_descriptorSetLayout;
+			pipelineLayoutInfo.pSetLayouts = &*_ctx->_descriptorSetLayout;
 		}
 		
 		vk::PushConstantRange pcRange;
@@ -270,7 +194,7 @@ namespace ce::renderer
 			pipelineLayoutInfo.pushConstantRangeCount = 0;
 		}
 
-		_pipelineLayout = vk::raii::PipelineLayout(*_logicalDevice, pipelineLayoutInfo);
+		_ctx->_pipelineLayout = vk::raii::PipelineLayout(_ctx->_device, pipelineLayoutInfo);
 
 		vk::GraphicsPipelineCreateInfo graphicsPipelineCreateInfo{};
 		graphicsPipelineCreateInfo.stageCount = stageCount;
@@ -283,12 +207,12 @@ namespace ce::renderer
 		graphicsPipelineCreateInfo.pDepthStencilState = &depthStencil;
 		graphicsPipelineCreateInfo.pColorBlendState = &colorBlending;
 		graphicsPipelineCreateInfo.pDynamicState = &dynamicState;
-		graphicsPipelineCreateInfo.layout = _pipelineLayout;
+		graphicsPipelineCreateInfo.layout = _ctx->_pipelineLayout;
 		graphicsPipelineCreateInfo.renderPass = nullptr;
 
 		vk::PipelineRenderingCreateInfo pipelineRenderingCreateInfo{};
 		pipelineRenderingCreateInfo.colorAttachmentCount = 1;
-		pipelineRenderingCreateInfo.pColorAttachmentFormats = &_swapChainSurfaceFormat->format;
+		pipelineRenderingCreateInfo.pColorAttachmentFormats = &_ctx->_swapChainImageFormat;
 		pipelineRenderingCreateInfo.depthAttachmentFormat = depthFormat;
 
 		vk::StructureChain<vk::GraphicsPipelineCreateInfo, vk::PipelineRenderingCreateInfo> pipelineCreateInfoChain
@@ -297,7 +221,7 @@ namespace ce::renderer
 			pipelineRenderingCreateInfo
 		};
 
-		_graphicsPipeline = vk::raii::Pipeline(*_logicalDevice, nullptr, pipelineCreateInfoChain.get<vk::GraphicsPipelineCreateInfo>());
+		_ctx->_graphicsPipeline = vk::raii::Pipeline(_ctx->_device, nullptr, pipelineCreateInfoChain.get<vk::GraphicsPipelineCreateInfo>());
 	}
 
 	vk::raii::ShaderModule VulkanPipeline::createShaderModule(const std::vector<char>& code) const
@@ -305,89 +229,9 @@ namespace ce::renderer
 		vk::ShaderModuleCreateInfo createInfo{};
 		createInfo.codeSize = code.size() * sizeof(char);
 		createInfo.pCode = reinterpret_cast<const uint32_t*>(code.data());
-		vk::raii::ShaderModule shaderModule{ *_logicalDevice, createInfo };
+		vk::raii::ShaderModule shaderModule{ _ctx->_device, createInfo };
 
 		return shaderModule;
 	}
 
-	// Conversion helpers
-	vk::PolygonMode VulkanPipeline::toVkPolygonMode(PolygonMode mode)
-	{
-		switch (mode)
-		{
-			case PolygonMode::Fill:  return vk::PolygonMode::eFill;
-			case PolygonMode::Line:  return vk::PolygonMode::eLine;
-			case PolygonMode::Point: return vk::PolygonMode::ePoint;
-			default: return vk::PolygonMode::eFill;
-		}
-	}
-
-	vk::CullModeFlags VulkanPipeline::toVkCullMode(CullMode mode)
-	{
-		switch (mode)
-		{
-			case CullMode::None:         return vk::CullModeFlagBits::eNone;
-			case CullMode::Front:        return vk::CullModeFlagBits::eFront;
-			case CullMode::Back:         return vk::CullModeFlagBits::eBack;
-			case CullMode::FrontAndBack: return vk::CullModeFlagBits::eFrontAndBack;
-			default: return vk::CullModeFlagBits::eBack;
-		}
-	}
-
-	vk::FrontFace VulkanPipeline::toVkFrontFace(FrontFace face)
-	{
-		switch (face)
-		{
-			case FrontFace::CounterClockwise: return vk::FrontFace::eCounterClockwise;
-			case FrontFace::Clockwise:        return vk::FrontFace::eClockwise;
-			default: return vk::FrontFace::eCounterClockwise;
-		}
-	}
-
-	vk::CompareOp VulkanPipeline::toVkCompareOp(CompareOp op)
-	{
-		switch (op)
-		{
-			case CompareOp::Never:          return vk::CompareOp::eNever;
-			case CompareOp::Less:           return vk::CompareOp::eLess;
-			case CompareOp::Equal:          return vk::CompareOp::eEqual;
-			case CompareOp::LessOrEqual:    return vk::CompareOp::eLessOrEqual;
-			case CompareOp::Greater:        return vk::CompareOp::eGreater;
-			case CompareOp::NotEqual:       return vk::CompareOp::eNotEqual;
-			case CompareOp::GreaterOrEqual: return vk::CompareOp::eGreaterOrEqual;
-			case CompareOp::Always:         return vk::CompareOp::eAlways;
-			default: return vk::CompareOp::eLess;
-		}
-	}
-
-	vk::BlendFactor VulkanPipeline::toVkBlendFactor(BlendFactor factor)
-	{
-		switch (factor)
-		{
-			case BlendFactor::Zero:             return vk::BlendFactor::eZero;
-			case BlendFactor::One:              return vk::BlendFactor::eOne;
-			case BlendFactor::SrcColor:         return vk::BlendFactor::eSrcColor;
-			case BlendFactor::OneMinusSrcColor: return vk::BlendFactor::eOneMinusSrcColor;
-			case BlendFactor::DstColor:         return vk::BlendFactor::eDstColor;
-			case BlendFactor::OneMinusDstColor: return vk::BlendFactor::eOneMinusDstColor;
-			case BlendFactor::SrcAlpha:         return vk::BlendFactor::eSrcAlpha;
-			case BlendFactor::OneMinusSrcAlpha: return vk::BlendFactor::eOneMinusSrcAlpha;
-			case BlendFactor::DstAlpha:         return vk::BlendFactor::eDstAlpha;
-			case BlendFactor::OneMinusDstAlpha: return vk::BlendFactor::eOneMinusDstAlpha;
-			default: return vk::BlendFactor::eOne;
-		}
-	}
-
-	vk::BlendOp VulkanPipeline::toVkBlendOp(BlendOp op)
-	{
-		switch (op)
-		{
-			case BlendOp::Add:             return vk::BlendOp::eAdd;
-			case BlendOp::Subtract:        return vk::BlendOp::eSubtract;
-			case BlendOp::ReverseSubtract: return vk::BlendOp::eReverseSubtract;
-			case BlendOp::Min:             return vk::BlendOp::eMin;
-			case BlendOp::Max:             return vk::BlendOp::eMax;
-			default: return vk::BlendOp::eAdd;
-		}
-	}
 }

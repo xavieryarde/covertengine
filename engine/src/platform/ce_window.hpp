@@ -8,7 +8,6 @@
 
 namespace ce::platform
 {
-
 	class Window
 	{
 	public:
@@ -40,6 +39,12 @@ namespace ce::platform
 		virtual void init(const ce::AppInfo& appInfo) = 0;
 
 		/**
+		 * @brief Process platform events.
+		 * @param isRunning If the application is running.
+		 */
+		virtual void processEvents(bool& isRunning) = 0;
+
+		/**
 		 * @brief Clean up Window resources.
 		 */
 		virtual void cleanup() = 0;
@@ -53,25 +58,25 @@ namespace ce::platform
 		 * @brief Get the current window width.
 		 * @return The window width.
 		 */
-		virtual const int& getWidth() const = 0;
+		virtual int getWidth() const = 0;
 
 		/**
 		 * @brief Get the current window width in pixels.
 		 * @return The window width in pixels.
 		 */
-		virtual const int& getWidthInPixels() const = 0;
+		virtual int getWidthInPixels() const = 0;
 
 		/**
 		 * @brief Get the current window height.
 		 * @return The window height.
 		 */
-		virtual const int& getHeight() const = 0;
+		virtual int getHeight() const = 0;
 
 		/**
 		 * @brief Get the current window height in pixels.
 		 * @return The window height in pixels.
 		 */
-		virtual const int& getHeightInPixels() const = 0;
+		virtual int getHeightInPixels() const = 0;
 
 		/**
 		 * @brief Get the current window size.
@@ -95,18 +100,50 @@ namespace ce::platform
 			*height = getHeightInPixels();
 		}
 
-		virtual inline void* getWindow() const = 0;
-
 		/**
 		 * @brief Get app name
 		 * @return The app name
 		 */
-		virtual inline const const char* getAppName() const = 0;
+		virtual const char* getAppName() const = 0;
 
 		/**
 		 * @brief Get app version
 		 * @return The app version
 		 */
-		virtual inline const const char* getAppVersion() const = 0;
+		virtual const char* getAppVersion() const = 0;
+
+		/**
+		 * @brief Native window wait event
+		 */ 
+		virtual void waitEvents() = 0;
+
+		/** 
+		 * @brief Retrieve the underlying native window handle cast to the requested type
+		 * @tparam T The target window handle type
+		 * @return The native window object
+		 */
+		template<typename T>
+		inline T getWindow() const { return static_cast<T>(getWindowHelper()); }
+
+		std::function<void(Key)> onKeyDown;
+		std::function<void(Key)> onKeyUp;
+		std::function<void()> onFramebufferResized;
+		std::function<void()> onQuit;
+		std::function<void(int, int)> onWindowResized;
+
+
+	private:
+
+		/**
+		 * @brief Retrieve the underlying native window handle.
+		 * @return Pointer to the native window object 
+		 */
+		virtual void* getWindowHelper() const = 0;
 	};
+
+	/**
+	 * @brief Factory function for creating an window instance.
+	 * @return A unique pointer to the window instance.
+	 */
+	[[nodiscard]] std::unique_ptr<Window> createWindow();
 }

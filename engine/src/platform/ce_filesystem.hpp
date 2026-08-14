@@ -79,6 +79,12 @@ namespace ce::platform
         [[nodiscard]] const fs::path& GetShadersDirectory()    const { return m_ShadersDir; }
 
         /**
+         * @brief Returns the directory for model source files.
+         * @return `<exe>/assets/models/`
+         */
+        [[nodiscard]] const fs::path& GetModelsDirectory()    const { return m_ModelsDir; }
+
+        /**
          * @brief Returns the directory for texture files.
          * @return `<exe>/assets/textures/`
          */
@@ -536,6 +542,7 @@ namespace ce::platform
             m_ExeDir = fs::path(base ? base : "");
             m_AssetsDir = m_ExeDir / "assets";
             m_ShadersDir = m_AssetsDir / "shaders";
+            m_ModelsDir = m_AssetsDir / "models";
             m_TexturesDir = m_AssetsDir / "textures";
             m_AudioDir = m_AssetsDir / "audio";
 
@@ -555,6 +562,7 @@ namespace ce::platform
         fs::path m_ExeDir;
         fs::path m_AssetsDir;
         fs::path m_ShadersDir;
+        fs::path m_ModelsDir;
         fs::path m_TexturesDir;
         fs::path m_AudioDir;
 

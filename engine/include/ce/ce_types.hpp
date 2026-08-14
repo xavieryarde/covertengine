@@ -437,6 +437,18 @@ namespace ce
 		WrapMode wrap = WrapMode::REPEAT;         ///< Texture coordinate wrapping mode
 	};
 
+	/**
+	 * @brief Input Keys
+	 */
+	enum class Key
+	{
+		Unknown,
+		W, A, S, D,
+		Up, Down, Left, Right,
+		Space, Escape, Return,
+		LeftShift, LeftCtrl,
+	};
+
 }
 
 namespace std

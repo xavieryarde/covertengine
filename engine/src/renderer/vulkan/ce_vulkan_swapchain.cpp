@@ -1,5 +1,5 @@
-#include <renderer/vulkan/ce_vulkan_swapchain.hpp>
-#include "renderer/vulkan/ce_vulkan_context.hpp"
+#include "ce_vulkan_swapchain.hpp"
+#include "ce_vulkan_context.hpp"
 
 namespace ce::renderer
 {
@@ -11,22 +11,15 @@ namespace ce::renderer
 
 	VulkanSwapchain::~VulkanSwapchain() 
 	{
-		if (_ctx)
-			_ctx->_recreateSwapchain = nullptr;
 		CE_LOG_DEBUG("Vulkan swapchain destructor called");
 	}
 
-	void VulkanSwapchain::init(VulkanContext& ctx)
+	void VulkanSwapchain::init(VulkanContext& ctx, int width, int height)
 	{
 		CE_LOG_INFO("Creating Vulkan swapchain");
 		_ctx = &ctx;
 
-		_ctx->_recreateSwapchain = [this]()
-			{
-				recreateSwapChain();
-			};
-
-		createSwapChain();
+		createSwapChain(width, height);
 		createImageViews();
 	}
 
@@ -36,7 +29,7 @@ namespace ce::renderer
 		_ctx->_swapChain = nullptr;
 	}
 
-	void VulkanSwapchain::createSwapChain()
+	void VulkanSwapchain::createSwapChain(int width, int height)
 	{
 
 		SwapChainSupportDetails swapChainSupport = querySwapChainSupport(_ctx->_physicalDevice, _ctx->_surface);
@@ -44,7 +37,7 @@ namespace ce::renderer
 		// Choose swap surface format, present mode, and extent
 		vk::SurfaceFormatKHR surfaceFormat = chooseSwapSurfaceFormat(swapChainSupport.formats);
 		vk::PresentModeKHR presentMode = chooseSwapPresentMode(swapChainSupport.presentModes);
-		vk::Extent2D extent = chooseSwapExtent(swapChainSupport.capabilities);
+		vk::Extent2D extent = chooseSwapExtent(swapChainSupport.capabilities, width, height);
 
 		vk::SwapchainCreateInfoKHR swapChainCreateInfo{};
 		swapChainCreateInfo.surface = *_ctx->_surface;
@@ -81,25 +74,18 @@ namespace ce::renderer
 		_ctx->_swapChainImages = _ctx->_swapChain.getImages();
 		_ctx->_swapChainImageLayouts.assign(_ctx->_swapChainImages.size(), vk::ImageLayout::eUndefined);
 		_ctx->_swapChainImageFormat = surfaceFormat.format;
+		_ctx->_swapChainSurfaceFormat = surfaceFormat;
 		_ctx->_swapChainExtent = extent;
 	}
 
-	void VulkanSwapchain::recreateSwapChain()
+	void VulkanSwapchain::recreateSwapChain(int width, int height)
 	{
 		CE_LOG_INFO("Recreating Vulkan swapchain");
-
-		int width = 0, height = 0;
-		_ctx->_window->getWindowSizeInPixels(&width, &height);
-		while (width == 0 || height == 0)
-		{
-			_ctx->_window->getWindowSizeInPixels(&width, &height);
-			SDL_WaitEvent(NULL);
-		}
 
 		_ctx->_device.waitIdle();
 
 		cleanupSwapChain();
-		createSwapChain();
+		createSwapChain(width, height);
 		createImageViews();
 	}
 
@@ -146,12 +132,10 @@ namespace ce::renderer
 			[](const vk::PresentModeKHR value) { return vk::PresentModeKHR::eMailbox == value; }) ? vk::PresentModeKHR::eMailbox : vk::PresentModeKHR::eFifo;
 	}
 
-	vk::Extent2D VulkanSwapchain::chooseSwapExtent(const vk::SurfaceCapabilitiesKHR& capabilities) {
+	vk::Extent2D VulkanSwapchain::chooseSwapExtent(const vk::SurfaceCapabilitiesKHR& capabilities, int width, int height) {
 		if (capabilities.currentExtent.width != 0xFFFFFFFF) {
 			return capabilities.currentExtent;
 		}
-		int width, height;
-		_ctx->_window->getWindowSizeInPixels(&width, &height);
 
 		vk::Extent2D actualExtent = {
 		  static_cast<uint32_t>(width),

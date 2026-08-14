@@ -19,7 +19,7 @@ target_compile_definitions(${PROJECT_NAME} PUBLIC CE_GFX_VULKAN)
 # target_compile_definitions(${PROJECT_NAME} PRIVATE CE_INTERNAL)
 target_include_directories(${PROJECT_NAME} 
     PUBLIC ${CMAKE_SOURCE_DIR}/${PARENT_DIR_NAME}/include
-    PRIVATE ${CMAKE_SOURCE_DIR}/${PARENT_DIR_NAME}/src
-    PRIVATE ${TINYGLTF_INCLUDE_DIRS}
+    PUBLIC ${CMAKE_SOURCE_DIR}/${PARENT_DIR_NAME}/src
+    PUBLIC ${TINYGLTF_INCLUDE_DIRS}
 )
 target_link_libraries(${PROJECT_NAME} PUBLIC glm::glm SDL3::SDL3 $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static> Vulkan::Vulkan KTX::ktx tinyobjloader::tinyobjloader)

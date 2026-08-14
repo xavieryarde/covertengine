@@ -6,6 +6,8 @@
 
 namespace ce::renderer
 {
+	class VulkanContext;
+
 	class VulkanSynchronization
 	{
 	public:
@@ -27,29 +29,10 @@ namespace ce::renderer
 		VulkanSynchronization& operator=(VulkanSynchronization&&) = delete;
 
 		/**
-		 * @brief Initializes synchronization primitives.
-		 * @param logicalDevice Reference to a Vulkan logical device.
-		 * @param swapChainImages Vector of Vulkan images representing the swapchain images.
+		 * @brief Initializes the Vulkan synchronization.
+		 * @param ctx The Vulkan context.
 		 */
-		void init(const vk::raii::Device& logicalDevice, const std::vector<vk::Image>& swapChainImages);
-
-		/**
-		 * @brief Returns a const reference to the vector of semaphores that signals presentation completion.
-		 * @return A const reference to the internal vector of vk::raii::Semaphore objects used to indicate that presentation is complete.
-		 */
-		inline const std::vector<vk::raii::Semaphore>& getPresentCompleteSemaphore() const { return _presentCompleteSemaphore; }
-
-		/**
-		 * @brief Returns a const reference to the vector of semaphores that signals rendering completion.
-		 * @return A const reference to the internal vector of vk::raii::Semaphore objects used to indicate that rendering has finished.
-		 */
-		inline const std::vector<vk::raii::Semaphore>& getRenderFinishedSemaphore() const { return _renderFinishedSemaphore; }
-
-		/**
-		 * @brief Returns a const reference to the vector of fences used for synchronization.
-		 * @return A const reference to the internal vector of vk::raii::Fence objects.
-		 */
-		inline const std::vector<vk::raii::Fence>& getInFlightFences() const { return _inFlightFences; }
+		void init(VulkanContext& ctx);
 
 	private:
 
@@ -60,12 +43,6 @@ namespace ce::renderer
 
 	private:
 
-		// Reference Variables
-		const vk::raii::Device* _logicalDevice;                    ///< Pointer to the logical device
-		const std::vector<vk::Image>* _swapChainImages;            ///< Pointer to swapchain images
-
-		std::vector<vk::raii::Semaphore> _presentCompleteSemaphore;  ///< Semaphores signaling image presentation completion
-		std::vector<vk::raii::Semaphore> _renderFinishedSemaphore;   ///< Semaphores signaling rendering completion
-		std::vector<vk::raii::Fence> _inFlightFences;                ///< Fences for CPU-GPU synchronization
+		VulkanContext* _ctx;
 	};
 }

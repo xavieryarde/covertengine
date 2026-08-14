@@ -127,7 +127,7 @@ namespace ce::renderer
         ci.instance = *ctx._instance;
         ci.physicalDevice = *ctx._physicalDevice;
         ci.device = *ctx._device;
-        ci.vulkanApiVersion = VULKAN_API_VERSION;
+        ci.vulkanApiVersion = VK_API_VERSION_1_3;
 
         if (vmaCreateAllocator(&ci, &_allocator) != VK_SUCCESS)
             throw std::runtime_error("Failed to create VMA allocator");
@@ -164,7 +164,7 @@ namespace ce::renderer
         return result;
     }
 
-    VulkanAllocator::ImageAllocation VulkanAllocator::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, VkImage& image, VmaMemoryUsage memUsage, VmaAllocationCreateFlags allocFlags, const std::string& name)
+    VulkanAllocator::ImageAllocation VulkanAllocator::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, VmaMemoryUsage memUsage, VmaAllocationCreateFlags allocFlags, const std::string& name)
     {
 
         vk::ImageCreateInfo ici{};

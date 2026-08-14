@@ -2,6 +2,7 @@
 
 #include "ce/ce_logger.hpp"
 #include "ce/ce_types.hpp"
+#include "renderer/vulkan/ce_vulkan_utils.hpp"
 #include <vulkan/vulkan_raii.hpp>
 #include <vector>
 #include <array>
@@ -9,22 +10,7 @@
 
 namespace ce::renderer
 {
-	/**
-	 * @brief Data required to draw a single render object.
-	 */
-	struct DrawObjectData
-	{
-		VkBuffer vertexBuffer = VK_NULL_HANDLE;
-		uint32_t vertexCount = 0;
-		VkBuffer indexBuffer = VK_NULL_HANDLE;
-		uint32_t indexCount = 0;
-		const vk::raii::Pipeline* pipeline = nullptr;
-		const vk::raii::PipelineLayout* pipelineLayout = nullptr;
-		const vk::raii::DescriptorSet* descriptorSet = nullptr;
-		const void* pushConstantData = nullptr;      ///< Push constant data pointer
-		uint32_t pushConstantSize = 0;                ///< Size of push constant data
-		vk::ShaderStageFlags pushConstantStages{};    ///< Stages that use push constants
-	};
+	class VulkanContext;
 
 	class VulkanCommandPool
 	{
@@ -48,18 +34,9 @@ namespace ce::renderer
 
 		/**
 		 * @brief Initializes the Vulkan command pool.
-		 * @param colorImage Pointer to the MSAA color image.
-		 * @param colorImageView Reference to the MSAA color image view.
-		 * @param depthImage Pointer to the depth image.
-		 * @param depthImageView Reference to the depth image view.
-		 * @param logicalDevice Reference to a Vulkan logical device.
-		 * @param queueIndex Index of the queue to use when creating the resource.
-		 * @param swapChainImages Vector of Vulkan image views representing the swapchain images.
-		 * @param swapChainExtent The extent (width and height) of the swapchain images.
-		 * @param swapChainImageViews Vector of Vulkan image views representing the swapchain image views.
-		 * @param graphicsPipeline Reference to a Vulkan graphics pipeline.
+		 * @param ctx The Vulkan context.
 		 */
-		void init(const VkImage& colorImage, const vk::raii::ImageView& colorImageView, const VkImage& depthImage, const vk::raii::ImageView& depthImageView, const vk::raii::Device& logicalDevice, const uint32_t& queueIndex, const std::vector<vk::Image>& swapChainImages, const vk::Extent2D& swapChainExtent, const std::vector<vk::raii::ImageView>& swapChainImageViews, const vk::raii::Pipeline& graphicsPipeline);
+		void init(VulkanContext& ctx);
 
 		/**
 		 * @brief Records commands into a command buffer for the specified image index.
@@ -78,57 +55,6 @@ namespace ce::renderer
 		 * @brief Creates a command buffer.
 		 */
 		void createCommandBuffer();
-
-		/**
-		 * @brief Retrieves the command pool.
-		 * @return Reference to the Vulkan command pool.
-		 */
-		inline const vk::raii::CommandPool& getCommandPool() const { return _commandPool; }
-
-		/**
-		 * @brief Retrieves the command buffer.
-		 * @return Reference to the Vulkan command buffer.
-		 */
-		inline std::vector<vk::raii::CommandBuffer>& getCommandBuffers() { return _commandBuffers; }
-
-		/**
-		 * @brief Retrieves the current frame index.
-		 * @return Reference to the current frame index.
-		 */
-		inline uint32_t& getCurrentFrame() { return _currentFrame; }
-
-		/**
-		 * @brief Sets the internal RGBA clear color used for clearing operations.
-		 * @param r Red component of the clear color (typically 0.0 to 1.0).
-		 * @param g Green component of the clear color (typically 0.0 to 1.0).
-		 * @param b Blue component of the clear color (typically 0.0 to 1.0).
-		 * @param a Alpha (opacity) component of the clear color (typically 0.0 to 1.0).
-		 */
-		inline void setClearColor(float r, float g, float b, float a)
-		{
-			_clearColor = vk::ClearColorValue(std::array<float, 4>{ r, g, b, a });
-		}
-
-		/**
-		 * @brief Sets the vertex buffer and vertex count for rendering.
-		 * @param vertexBuffer VkBuffer handle to the vertex buffer.
-		 * @param vertexCount Number of vertices in the buffer.
-		 */
-		inline void setVertexBuffer(VkBuffer vertexBuffer, uint32_t vertexCount) { _vertexBuffer = vertexBuffer; _vertexCount = vertexCount; }
-
-		/**
-		 * @brief Sets the index buffer and index count for rendering.
-		 * @param indexBuffer VkBuffer handle to the index buffer.
-		 * @param indexCount Number of indices in the buffer.
-		 */
-		inline void setIndexBuffer(VkBuffer indexBuffer, uint32_t indexCount) { _indexBuffer = indexBuffer; _indexCount = indexCount; }
-
-		/**
-		 * @brief Sets the descriptor sets and pipeline layout for binding during rendering.
-		 * @param descriptorSets Vector of descriptor sets to bind.
-		 * @param pipelineLayout Reference to the pipeline layout associated with the descriptor sets.
-		 */
-		inline void setDescriptorSets(const std::vector<vk::raii::DescriptorSet>& descriptorSets, const vk::raii::PipelineLayout& pipelineLayout) { _descriptorSets = &descriptorSets; _pipelineLayout = &pipelineLayout; }
 
 	private:
 
@@ -165,28 +91,7 @@ namespace ce::renderer
 
 	private:
 
-		// Reference Variables
-		const VkImage* _colorImage;								   ///< Pointer to the color image resource
-		const vk::raii::ImageView* _colorImageView;				   ///< Pointer to the color image view
-		const VkImage* _depthImage;								   ///< Pointer to the depth image resource
-		const vk::raii::ImageView* _depthImageView;				   ///< Pointer to the depth image view
-		const vk::raii::Device* _logicalDevice;                    ///< Pointer to the logical device
-		const uint32_t* _queueIndex;                               ///< Pointer to the queue family index
-		const std::vector<vk::Image>* _swapChainImages;            ///< Pointer to swapchain images
-		const vk::Extent2D* _swapChainExtent;                      ///< Pointer to swapchain extent
-		const std::vector<vk::raii::ImageView>* _swapChainImageViews;  ///< Pointer to swapchain image views
-		const vk::raii::PipelineLayout* _pipelineLayout;           ///< Pointer to the pipeline layout
-		const vk::raii::Pipeline* _graphicsPipeline;               ///< Pointer to the graphics pipeline
-		VkBuffer _vertexBuffer;                                    ///< VkBuffer handle to vertex buffer
-		VkBuffer _indexBuffer;                                     ///< VkBuffer handle to index buffer
-		const std::vector<vk::raii::DescriptorSet>* _descriptorSets;  ///< Pointer to descriptor sets
-
-		vk::raii::CommandPool _commandPool;                        ///< Command pool for allocating command buffers
-		std::vector<vk::raii::CommandBuffer> _commandBuffers;      ///< Command buffers for recording draw commands
-		uint32_t _currentFrame = 0;                                ///< Index of the current frame being processed
-		vk::ClearColorValue _clearColor;                           ///< Clear color for framebuffer clearing
-		uint32_t _vertexCount = 0;                                 ///< Number of vertices to draw
-		uint32_t _indexCount = 0;                                  ///< Number of indices to draw
+		VulkanContext* _ctx;
 
 	};
 }
